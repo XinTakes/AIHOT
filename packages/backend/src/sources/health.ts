@@ -1,6 +1,6 @@
-// Source-health evidence for the daily follow-ups and weekly report. A successful HTTP request is
+// Source-health evidence for the daily follow-ups and the Monday patrol. A successful HTTP request is
 // not proof of output; discovery channels and editorial publishers are counted separately. What can be
-// fixed is followed up daily, one source and problem at a time; quiet sources only weekly.
+// fixed is followed up daily, one source and problem at a time; quiet sources only on Mondays.
 import { SCHEDULED_AHEAD_MS } from "../content/materials.ts";
 import { sql } from "../db.ts";
 import { budgetMessage } from "../providers/receipts.ts";
@@ -18,7 +18,7 @@ export const RHYTHM_MULTIPLE = 4;
  * broken detail page (500 every time, pages too large, a spent budget) failed 17–100% of its reads.
  * Network errors and the origin's own status are not counted for runs (TRANSIENT): 10-19..11-01 sources at
  * 10–16% of them, healing by the next run, were closed as accepted 21 times; kept up they reach five in a
- * row ("failing"), and many sources at once are content.fetch.
+ * row ("failing"), and many sources at once are content.fetch or content.provider.
  */
 function failsOften(failures: number, tries: number): boolean {
   return failures >= 5 && failures / tries >= 0.1;
@@ -157,7 +157,8 @@ export async function sourceHealth(now = Date.now()) {
       unknown: own.filter(s => rhythmMultiple(s) === null),
       undated: mode === "editorial" ? sources.filter(s => s.undated > 0) : [],
       revisions: mode === "editorial" ? sources.filter(s => s.repeated > 0) : [],
-      details: sources.filter(s => failsOften(s.detail_failures, s.detail_attempts)),
+      // A hot signal counts by its headline: an article page of its that does not open costs readers nothing.
+      details: mode === "editorial" ? sources.filter(s => failsOften(s.detail_failures, s.detail_attempts)) : [],
     };
   });
 }
