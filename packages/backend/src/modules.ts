@@ -252,6 +252,12 @@ export interface Previewer {
  */
 export type TableRetentionClass = "bounded" | "core" | "pending_removal";
 
+export interface WatchdogWindow { eventId: string; from: number; until: number; postedAt?: number; historyOnly?: boolean; historyFrom?: number }
+
+/** Older probes read the primary window directly. Other schedules are independent. */
+type WatchdogSchedule = (WatchdogWindow & { additional?: Record<string, WatchdogWindow> })
+  | { eventId?: never; additional: Record<string, WatchdogWindow> };
+
 export interface ServerModule {
   /** Its folder under modules/. */
   name: string;
@@ -265,6 +271,8 @@ export interface ServerModule {
   independentSelectedEchoes?: Readonly<Record<string, string>>;
   /** Its HTTP routes, and hooks on the app such as what to flush when it closes, registered before the engine's v1 fallbacks (apps/api/src/app.ts). */
   http?: (app: FastifyInstance) => void;
+  /** Optional public schedule for the existing external health probe (apps/api/src/http/server.ts). */
+  watchdog?: (now: number) => Promise<WatchdogSchedule | null>;
   /** Worker startup hook (runs after queues, schedules and heartbeat are live). */
   start?: () => Promise<void>;
   /** Flushes any in-memory buffers on non-HTTP process shutdown (worker, media). */
@@ -338,6 +346,8 @@ export interface ServerModule {
    * manual fetch, and what it returns is recorded in the audit trail.
    */
   sourceKinds?: Record<string, {
+    /** Preserve a collector's existing binding while the previous address is still available. */
+    beforeConfigChange?: (sourceId: string, next: Record<string, unknown>, tx: Db) => Promise<void>;
     resumed?: (sourceId: string, tx: Db) => Promise<void>;
     fetchNow?: (source: { id: string; config: Record<string, unknown> }) => Promise<Record<string, unknown>>;
   }>;
