@@ -21,6 +21,7 @@ import { SourceAvatar } from "../../components/ui/SourceAvatar";
 import { Halftone } from "./Halftone";
 import { Nameplate } from "./Nameplate";
 import { IssueDots } from "./IssueDots";
+import { ReportShare } from "./ReportShare";
 import { Picture } from "../../components/ui/Picture";
 import { formatCount, monthDay } from "../../lib/format.ts";
 import { EDITION, MOTTO, dailyWindowLabel, dateLine, dateMark, headline, kindName, metricItems, neighbourLabel, reportPath, shortDay } from "./format";
@@ -46,7 +47,10 @@ function Masthead({ report, index, quiet, issueTitle }: { report: ReportDetail; 
       <div className="flex items-center justify-between gap-4 text-ui-caption text-ink-4">
         <span className="num">{dateLine(report.kind, report.key, locale)}</span>
         <span className={`hidden ${t("tracking-[0.3em]", "uppercase tracking-[0.08em]")} @[640px]:inline`}>{t(MOTTO[report.kind])}</span>
-        <span>{t(EDITION[report.kind])}</span>
+        <div className="flex items-center gap-3">
+          <span>{t(EDITION[report.kind])}</span>
+          <div className="hidden lg:block"><ReportShare report={report} /></div>
+        </div>
       </div>
 
       <div className="flex items-stretch justify-between gap-5 py-6 @[880px]:gap-10 @[880px]:py-8">
@@ -593,8 +597,7 @@ export function ReportPaper({ report, index, issueTitle }: { report: ReportDetai
       <Neighbours report={report} index={index} />
       {!daily && <History report={report} index={index} />}
       <footer className="py-10 text-center">
-        <div className={`text-ui-label font-semibold ${t("tracking-[0.6em]", "uppercase tracking-[0.08em]")} text-ink-4`}>{t("（本期完）", "— End of issue —")}</div>
-        <p className="mt-3 text-ui-caption text-ink-4">
+        <p className="text-ui-caption text-ink-4">
           {t(
             <>{`${SITE.name} `}{REPORT_NAMES[report.kind]}根据公开报道自动{daily ? "整理" : "汇总"}，每条都附原文 ·{" "}</>,
             <>{`${SITE.name} ${kindName(report.kind, locale)} is ${daily ? "compiled" : "summarized"} automatically from public reporting, with every item linked to its source · `}</>,
